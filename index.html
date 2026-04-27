@@ -1,0 +1,1711 @@
+<!DOCTYPE html>
+<html lang="it" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrezzoGiusto | Bot Discord & Telegram</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        discord: '#5865F2',
+                        telegram: '#0088cc',
+                        primary: '#3b82f6',
+                        secondary: '#10b981'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .glass-nav {
+            backdrop-filter: blur(12px);
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        .dark .glass-nav {
+            background-color: rgba(15, 23, 42, 0.8);
+        }
+        .glass-card {
+            backdrop-filter: blur(8px);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+        }
+        /* Chatbot custom scrollbar */
+        #chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+        #chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        #chat-messages::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        .dark #chat-messages::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        /* Line clamp for product titles */
+        .line-clamp-2 {
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* ===== ANIMATIONS ===== */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes spinSlow {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+
+        @keyframes bounceIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            70% {
+                transform: scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes typewriter {
+            from { width: 0; }
+            to { width: 100%; }
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        .animate-fadeInUp {
+            animation: fadeInUp 0.8s ease-out forwards;
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 1s ease-out forwards;
+        }
+
+        .animate-slideInLeft {
+            animation: slideInLeft 0.8s ease-out forwards;
+        }
+
+        .animate-slideInRight {
+            animation: slideInRight 0.8s ease-out forwards;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pulse-slow {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .animate-spin-slow {
+            animation: spinSlow 8s linear infinite;
+        }
+
+        .animate-bounceIn {
+            animation: bounceIn 0.8s ease-out forwards;
+        }
+
+        .animate-gradient {
+            background-size: 200% 200%;
+            animation: gradientShift 5s ease infinite;
+        }
+
+        .animate-shimmer {
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            background-size: 1000px 100%;
+            animation: shimmer 2s infinite;
+        }
+
+        /* Stagger delays */
+        .delay-100 { animation-delay: 0.1s; }
+        .delay-200 { animation-delay: 0.2s; }
+        .delay-300 { animation-delay: 0.3s; }
+        .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
+
+        /* Hover effects */
+        .hover-lift {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .hover-lift:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .hover-glow {
+            transition: all 0.3s ease;
+        }
+        .hover-glow:hover {
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.5);
+        }
+
+        .hover-rotate:hover {
+            transform: rotate(5deg) scale(1.1);
+        }
+
+        /* Scroll reveal initial state */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-left {
+            opacity: 0;
+            transform: translateX(-50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal-left.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .reveal-right {
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .reveal-right.active {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* Gradient text animation */
+        .gradient-text-animate {
+            background: linear-gradient(90deg, #3b82f6, #10b981, #3b82f6);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        /* Magnetic button effect base */
+        .magnetic-btn {
+            transition: transform 0.2s ease-out;
+        }
+
+        /* Particle effect */
+        .particle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        /* ===== HERO BACKGROUND ANIMATIONS ===== */
+        .hero-bg {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: gradientMove 15s ease-in-out infinite;
+            z-index: 0;
+        }
+
+        @keyframes gradientMove {
+            0%, 100% {
+                transform: translate(0, 0) rotate(0deg);
+            }
+            25% {
+                transform: translate(2%, 2%) rotate(2deg);
+            }
+            50% {
+                transform: translate(-2%, 4%) rotate(-2deg);
+            }
+            75% {
+                transform: translate(4%, -2%) rotate(1deg);
+            }
+        }
+
+        /* Floating shapes */
+        .floating-shape {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.4;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .shape-1 {
+            width: 400px;
+            height: 400px;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            top: -100px;
+            right: -100px;
+            animation: floatShape 8s ease-in-out infinite;
+        }
+
+        .shape-2 {
+            width: 300px;
+            height: 300px;
+            background: linear-gradient(135deg, #10b981, #3b82f6);
+            bottom: -50px;
+            left: -50px;
+            animation: floatShape 10s ease-in-out infinite reverse;
+        }
+
+        .shape-3 {
+            width: 200px;
+            height: 200px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            top: 50%;
+            left: 20%;
+            animation: floatShape 12s ease-in-out infinite;
+            animation-delay: -3s;
+        }
+
+        @keyframes floatShape {
+            0%, 100% {
+                transform: translate(0, 0) scale(1);
+            }
+            33% {
+                transform: translate(30px, -30px) scale(1.1);
+            }
+            66% {
+                transform: translate(-20px, 20px) scale(0.9);
+            }
+        }
+
+        /* Grid pattern overlay */
+        .grid-pattern {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Floating icons decoration */
+        .floating-icon {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0.1;
+            z-index: 0;
+            animation: floatIcon 6s ease-in-out infinite;
+        }
+
+        .floating-icon:nth-child(1) {
+            top: 20%;
+            left: 10%;
+            animation-delay: 0s;
+            color: #3b82f6;
+        }
+
+        .floating-icon:nth-child(2) {
+            top: 60%;
+            right: 15%;
+            animation-delay: -2s;
+            color: #10b981;
+        }
+
+        .floating-icon:nth-child(3) {
+            top: 30%;
+            right: 25%;
+            animation-delay: -4s;
+            color: #8b5cf6;
+        }
+
+        @keyframes floatIcon {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.1;
+            }
+            50% {
+                transform: translateY(-20px) rotate(10deg);
+                opacity: 0.2;
+            }
+        }
+
+        /* Dark mode adjustments */
+        .dark .hero-bg::before {
+            background: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%);
+        }
+
+        .dark .floating-shape {
+            opacity: 0.6;
+        }
+
+        .dark .grid-pattern {
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.05) 1px, transparent 1px);
+        }
+
+        /* ===== VIDEO BACKGROUND ===== */
+        .hero-video {
+            position: relative;
+        }
+
+        .video-container {
+            z-index: 0;
+        }
+
+        .hero-video-element {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+
+        .video-overlay {
+            z-index: 1;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Video fallback animation if video fails */
+        .hero-video video:invalid,
+        .hero-video video[src=""] {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6, #10b981);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        /* ===== CARD ANIMATIONS ===== */
+        .command-card {
+            transform-style: preserve-3d;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .command-card:hover {
+            transform: translateY(-10px) rotateX(5deg) rotateY(5deg);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25),
+                        0 0 30px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Shimmer border effect */
+        .command-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #3b82f6, #8b5cf6, #10b981, #3b82f6);
+            background-size: 400% 400%;
+            border-radius: 1.5rem;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            animation: gradientShift 3s ease infinite;
+        }
+
+        .command-card:hover::before {
+            opacity: 1;
+        }
+
+        /* Icon bounce on hover */
+        .command-card:hover .card-icon {
+            animation: iconBounce 0.6s ease;
+        }
+
+        @keyframes iconBounce {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            50% { transform: scale(1.1) rotate(10deg); }
+            75% { transform: scale(1.15) rotate(-5deg); }
+        }
+
+        /* Card entrance animations */
+        .card-flip-in {
+            opacity: 0;
+            transform: perspective(1000px) rotateY(-90deg);
+            animation: cardFlipIn 0.8s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes cardFlipIn {
+            to {
+                opacity: 1;
+                transform: perspective(1000px) rotateY(0deg);
+            }
+        }
+
+        .card-slide-up {
+            opacity: 0;
+            transform: translateY(50px) scale(0.9);
+            animation: cardSlideUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+
+        @keyframes cardSlideUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Glow pulse effect */
+        .card-glow {
+            position: relative;
+        }
+
+        .card-glow::after {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 1.5rem;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(59, 130, 246, 0.4), transparent 50%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .card-glow:hover::after {
+            opacity: 1;
+        }
+
+        /* Stagger delays for cards */
+        .command-card:nth-child(1) { animation-delay: 0s; }
+        .command-card:nth-child(2) { animation-delay: 0.1s; }
+        .command-card:nth-child(3) { animation-delay: 0.2s; }
+        .command-card:nth-child(4) { animation-delay: 0.3s; }
+        .command-card:nth-child(5) { animation-delay: 0.4s; }
+        .command-card:nth-child(6) { animation-delay: 0.5s; }
+
+        /* Code block typing effect on hover */
+        .command-card:hover code {
+            animation: codePulse 0.5s ease;
+        }
+
+        @keyframes codePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); background-color: rgba(59, 130, 246, 0.2); }
+        }
+
+        /* Badge pulse */
+        .command-card .badge-pulse {
+            animation: badgePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes badgePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+
+<body class="font-sans bg-slate-50 text-slate-900 dark:bg-[#0f172a] dark:text-gray-100 transition-colors duration-300">
+
+    <!-- Simple Auth Check -->
+    <script>
+        (function() {
+            // Check if user is logged in
+            fetch('api_check_session.php')
+                .then(r => r.json())
+                .then(data => {
+                    if (!data.logged_in) {
+                        window.location.href = 'login.html';
+                    }
+                })
+                .catch(() => {
+                    window.location.href = 'login.html';
+                });
+        })();
+    </script>
+
+    <nav class="fixed w-full z-50 glass-nav border-b border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-2 group cursor-pointer">
+                    <div class="bg-blue-600 p-2 rounded-lg text-white group-hover:rotate-12 transition-transform">
+                        <i class="fas fa-robot text-xl"></i>
+                    </div>
+                    <span class="text-xl font-bold tracking-tight">Prezzo<span class="text-blue-500">Giusto</span></span>
+                </div>
+                <div class="hidden md:flex space-x-8 font-medium items-center" id="nav-links">
+                    <a href="#" class="hover:text-blue-500 transition" data-i18n="nav_home">Home</a>
+                    <a href="#progetto" class="hover:text-blue-500 transition" data-i18n="nav_project">Progetto</a>
+                    <a href="#comandi" class="hover:text-blue-500 transition" data-i18n="nav_commands">Comandi</a>
+                    <a href="#contatti" class="hover:text-blue-500 transition" data-i18n="nav_contact">Contatti</a>
+                    
+                    <!-- User Info (populated by JS) -->
+                    <div id="user-info" class="flex items-center gap-3 ml-4 pl-4 border-l border-gray-300 dark:border-gray-600">
+                        <div id="user-avatar-container" class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white hidden">
+                            <img id="user-avatar" src="" class="w-8 h-8 rounded-full hidden">
+                            <i id="user-icon" class="fas fa-user text-sm"></i>
+                        </div>
+                        <span id="user-name" class="text-sm font-bold"></span>
+                        <button onclick="logout()" class="text-red-500 hover:text-red-600 text-sm">
+                            <i class="fas fa-sign-out-alt"></i> Esci
+                        </button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <!-- Language Toggle -->
+                    <button id="lang-toggle" class="group relative flex items-center rounded-full bg-slate-200 dark:bg-slate-800 p-1 transition-all hover:shadow-lg">
+                        <span id="lang-active-bg" class="absolute left-1 w-[calc(50%-4px)] h-[calc(100%-8px)] bg-white dark:bg-slate-600 rounded-full shadow-sm transition-all duration-300 ease-out"></span>
+                        <span id="lang-it" class="relative z-10 px-3 py-1 text-xs font-bold transition-colors duration-300 text-slate-800 dark:text-white">IT</span>
+                        <span id="lang-en" class="relative z-10 px-3 py-1 text-xs font-bold transition-colors duration-300 text-slate-500 dark:text-slate-400">EN</span>
+                    </button>
+                    <button id="theme-toggle" class="p-2 rounded-lg hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
+                        <i id="theme-toggle-dark-icon" class="fas fa-moon hidden"></i>
+                        <i id="theme-toggle-light-icon" class="fas fa-sun hidden text-yellow-400"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-video relative pt-32 pb-20 px-6 overflow-hidden">
+        <!-- Video Background -->
+        <div class="video-container absolute inset-0 w-full h-full">
+            <!-- Video: particelle astratte blu fluide -->
+            <video autoplay muted loop playsinline class="hero-video-element">
+                <!-- Fonte: Pexels - particelle blu astratte -->
+                <source src="https://videos.pexels.com/video-files/3129671/3129671-hd_1920_1080_30fps.mp4" type="video/mp4">
+                <!-- Fallback: bokeh luci blu -->
+                <source src="https://videos.pexels.com/video-files/3121459/3121459-hd_1920_1080_25fps.mp4" type="video/mp4">
+            </video>
+            <!-- Overlay scuro per migliore leggibilità -->
+            <div class="video-overlay absolute inset-0 bg-gradient-to-b from-slate-50/90 via-slate-50/75 to-slate-50/90 dark:from-[#0f172a]/90 dark:via-[#0f172a]/75 dark:to-[#0f172a]/90"></div>
+        </div>
+
+        <div class="max-w-5xl mx-auto text-center relative z-10">
+            <span class="inline-block bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300 text-xs font-bold px-4 py-1.5 rounded-full uppercase tracking-widest mb-6 border border-blue-200 dark:border-blue-800" data-i18n="hero_badge">
+                Project Work ITS 2026 | Multi-Platform Bot
+            </span>
+            <h1 class="text-5xl md:text-7xl font-black mb-6 bg-gradient-to-r from-blue-600 to-emerald-500 dark:from-blue-400 dark:to-emerald-300 bg-clip-text text-transparent leading-tight animate-fadeInUp" data-i18n="hero_title">
+                Shopping intelligente.<br>Prezzo Giusto.
+            </h1>
+            <p class="text-gray-600 dark:text-gray-400 text-lg md:text-xl mb-10 max-w-2xl mx-auto leading-relaxed animate-fadeInUp delay-200" data-i18n="hero_subtitle">
+                Il tuo assistente smart disponibile su Discord e Telegram. Risparmia tempo e denaro con ricerche istantanee e link certificati.
+            </p>
+
+            <div class="flex flex-col sm:flex-row justify-center gap-4 animate-fadeInUp delay-400">
+                <a href="https://discord.com/oauth2/authorize?client_id=1485954380946477056" class="bg-discord hover:shadow-discord/30 hover:shadow-2xl transition-all text-white px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover-lift magnetic-btn">
+                    <i class="fab fa-discord text-xl animate-float"></i> <span data-i18n="btn_discord">Discord Bot</span>
+                </a>
+                <a href="https://t.me/PrezzoGiusto_ITS_Bot" class="bg-telegram hover:shadow-telegram/30 hover:shadow-2xl transition-all text-white px-8 py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover-lift magnetic-btn">
+                    <i class="fab fa-telegram-plane text-xl animate-float" style="animation-delay: 0.5s;"></i> <span data-i18n="btn_telegram">Telegram Bot</span>
+                </a>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="mt-8 flex flex-col sm:flex-row justify-center gap-8 animate-fadeInUp delay-500">
+                <div class="text-center">
+                    <p class="text-sm text-gray-500 mb-2" data-i18n="qr_discord">Discord QR</p>
+                    <img src="qrcode_discord.png" alt="QR Discord" class="w-24 h-24 rounded-xl shadow-lg cursor-pointer hover:scale-110 hover-lift transition-all duration-300" onclick="openQrModal(this.src, 'Discord')">
+                </div>
+                <div class="text-center">
+                    <p class="text-sm text-gray-500 mb-2" data-i18n="qr_telegram">Telegram QR</p>
+                    <img src="qrcode_telegram.png" alt="QR Telegram" class="w-24 h-24 rounded-xl shadow-lg cursor-pointer hover:scale-110 hover-lift transition-all duration-300" onclick="openQrModal(this.src, 'Telegram')">
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- QR Modal Lightbox -->
+    <div id="qrModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4" onclick="closeQrModal()">
+        <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl max-w-sm w-full text-center" onclick="event.stopPropagation()">
+            <h3 id="qrModalTitle" class="text-xl font-bold mb-4 text-gray-900 dark:text-white" data-i18n="modal_qr_title">Scannerizza QR</h3>
+            <img id="qrModalImg" src="" alt="QR Code" class="w-full rounded-xl">
+            <p class="text-sm text-gray-500 mt-4" data-i18n="modal_qr_hint">Usa la fotocamera del tuo telefono per scannerizzare</p>
+            <button onclick="closeQrModal()" class="mt-4 bg-gray-200 dark:bg-slate-700 hover:bg-gray-300 dark:hover:bg-slate-600 text-gray-800 dark:text-white px-6 py-2 rounded-xl transition" data-i18n="modal_close">Chiudi</button>
+        </div>
+    </div>
+
+    <section class="pb-20 px-6">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 border-y border-gray-200 dark:border-gray-800 py-12 text-center bg-white/30 dark:bg-slate-900/30 rounded-3xl">
+            <div>
+                <p class="text-3xl font-black text-blue-500">Python 3.11</p>
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mt-1" data-i18n="stats_python_desc">Core Engine</p>
+            </div>
+            <div>
+                <p class="text-3xl font-black text-telegram" data-i18n="stats_telegram">Telegram</p>
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mt-1" data-i18n="stats_telegram_desc">API Integrata</p>
+            </div>
+            <div>
+                <p class="text-3xl font-black text-blue-500">SerpApi</p>
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mt-1" data-i18n="stats_serpapi_desc">Data Source</p>
+            </div>
+            <div>
+                <p class="text-3xl font-black text-discord" data-i18n="stats_discord">Discord</p>
+                <p class="text-xs text-gray-500 uppercase font-bold tracking-widest mt-1" data-i18n="stats_discord_desc">Interfaccia UI</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="progetto" class="py-24 px-6 bg-white dark:bg-[#0a0f1d]/50">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
+            <div class="order-2 md:order-1">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-blue-50 dark:bg-blue-900/20 p-8 rounded-3xl border border-blue-100 dark:border-blue-800 shadow-sm">
+                        <i class="fas fa-terminal text-3xl text-blue-500 mb-4"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="feature_setup_title">Setup Hook</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed" data-i18n="feature_setup_desc">Gestione asincrona delle sessioni HTTP per performance ottimali su più piattaforme.</p>
+                    </div>
+                    <div class="bg-emerald-50 dark:bg-emerald-900/20 p-8 rounded-3xl border border-emerald-100 dark:border-emerald-800 shadow-sm">
+                        <i class="fas fa-link-slash text-3xl text-emerald-500 mb-4"></i>
+                        <h3 class="font-bold text-lg mb-2" data-i18n="feature_link_title">Link Cleaning</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed" data-i18n="feature_link_desc">Algoritmo di pulizia URL per rimuovere tracking e redirect di Google Shopping.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="order-1 md:order-2">
+                <h2 class="text-4xl font-black mb-6 text-gray-900 dark:text-white leading-tight underline decoration-blue-500 decoration-4 underline-offset-8" data-i18n="project_title">Architettura Multi-Bot</h2>
+                <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed mb-6" data-i18n="project_desc1">
+                    Il cuore del progetto è scritto in <strong>Python</strong>, utilizzando un'architettura asincrona che permette di servire utenti su Discord e Telegram contemporaneamente senza rallentamenti.
+                </p>
+                <p class="text-gray-600 dark:text-gray-400 text-lg leading-relaxed" data-i18n="project_desc2">
+                    Sia che tu usi <code>!cerca</code> su Discord o i comandi Telegram, il sistema garantisce link "puliti" e risultati estratti in meno di 1 secondo grazie all'integrazione diretta con SerpApi.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <section id="comandi" class="py-24 px-6">
+        <h2 class="text-4xl font-black text-center mb-4" data-i18n="section_commands_title">Interfaccia Comandi</h2>
+        <p class="text-center text-gray-500 mb-16 max-w-2xl mx-auto" data-i18n="section_commands_subtitle">Tutti i comandi supportano filtri avanzati: numero risultati (1-25), prezzo minimo (min:500) e massimo (max:1000). Cerca più volte per vedere risultati diversi!</p>
+        
+        <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-12">
+            <!-- Ricerca Globale -->
+            <div class="glass-card command-card card-flip-in card-glow bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_smart">⭐ Smart</div>
+                <div class="w-14 h-14 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_cerca_title">Ricerca Globale</h3>
+                <code class="block bg-blue-50 dark:bg-slate-900 p-3 rounded-xl mb-2 font-mono text-blue-600 dark:text-blue-400 text-sm transition-all">!cerca [prodotto] [n]</code>
+                <code class="block bg-blue-50/50 dark:bg-slate-900/50 p-2 rounded-lg mb-4 font-mono text-blue-500 dark:text-blue-300 text-xs">!cerca ps5 5 min:400 max:500</code>
+                <p class="text-gray-600 dark:text-gray-400 text-sm" data-i18n="cmd_cerca_desc">Risultati ordinati per <b>qualità/prezzo/recensioni</b>. Indicatori: 🏆 Super Deal | ⭐ Ottimo | ✅ Buono</p>
+            </div>
+
+            <!-- Amazon -->
+            <div class="glass-card command-card card-flip-in card-glow bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_prime">🛒 Prime</div>
+                <div class="w-14 h-14 bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fab fa-amazon"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_amazon_title">Amazon Only</h3>
+                <code class="block bg-orange-50 dark:bg-slate-900 p-3 rounded-xl mb-2 font-mono text-orange-600 dark:text-orange-400 text-sm transition-all">!amazon [prodotto] [n]</code>
+                <code class="block bg-orange-50/50 dark:bg-slate-900/50 p-2 rounded-lg mb-4 font-mono text-orange-500 dark:text-orange-300 text-xs">!amazon airpods 3 min:100</code>
+                <p class="text-gray-600 dark:text-gray-400 text-sm" data-i18n="cmd_amazon_desc">Solo prodotti Amazon con <b>valutazione qualità</b>. Bonus negozio trusted (+12 punti score).</p>
+            </div>
+
+            <!-- Offerte -->
+            <div class="glass-card command-card card-flip-in card-glow bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_deals">🔥 Sconti</div>
+                <div class="w-14 h-14 bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fas fa-fire"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_offerte_title">Offerte Vere</h3>
+                <code class="block bg-red-50 dark:bg-slate-900 p-3 rounded-xl mb-2 font-mono text-red-600 dark:text-red-400 text-sm transition-all">!offerte [prodotto] [n]</code>
+                <code class="block bg-red-50/50 dark:bg-slate-900/50 p-2 rounded-lg mb-4 font-mono text-red-500 dark:text-red-300 text-xs">!offerte iphone 10 max:900</code>
+                <p class="text-gray-600 dark:text-gray-400 text-sm" data-i18n="cmd_offerte_desc">Solo prodotti scontati. Priorità a sconti alti + buone recensioni. Sconto 30%+ = 🏆</p>
+            </div>
+
+            <!-- Confronta -->
+            <div class="glass-card command-card card-flip-in card-glow bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_vs">⚔️ VS</div>
+                <div class="w-14 h-14 bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fas fa-balance-scale"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_confronta_title">Confronta Prezzi</h3>
+                <code class="block bg-purple-50 dark:bg-slate-900 p-3 rounded-xl mb-2 font-mono text-purple-600 dark:text-purple-400 text-sm transition-all">!confronta [prodotto]</code>
+                <code class="block bg-purple-50/50 dark:bg-slate-900/50 p-2 rounded-lg mb-4 font-mono text-purple-500 dark:text-purple-300 text-xs">!confronta samsung s24</code>
+                <p class="text-gray-600 dark:text-gray-400 text-sm" data-i18n="cmd_confronta_desc">Top 5 negozi per <b>rapporto qualità/prezzo</b>. Confronta rating, recensioni e prezzi.</p>
+            </div>
+
+            <!-- Storico -->
+            <div class="glass-card command-card card-flip-in card-glow bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_history">📜 10</div>
+                <div class="w-14 h-14 bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_storico_title">Storico Ricerche</h3>
+                <code class="block bg-green-50 dark:bg-slate-900 p-3 rounded-xl mb-2 font-mono text-green-600 dark:text-green-400 text-sm transition-all">!storico</code>
+                <p class="text-gray-600 dark:text-gray-400 text-sm" data-i18n="cmd_storico_desc">Ultime 10 ricerche con timestamp. Nel chatbot, clicca una ricerca per ripeterla istantaneamente!</p>
+            </div>
+
+            <!-- Varietà -->
+            <div class="glass-card command-card card-flip-in card-glow bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 border border-yellow-200 dark:border-yellow-800 p-8 rounded-3xl relative overflow-hidden">
+                <div class="absolute top-4 right-4 text-xs bg-yellow-100 dark:bg-yellow-900/40 text-yellow-700 dark:text-yellow-300 px-2 py-1 rounded-lg badge-pulse" data-i18n="card_unique">🎲 Unico</div>
+                <div class="w-14 h-14 bg-yellow-100 dark:bg-yellow-900/30 text-yellow-600 dark:text-yellow-400 rounded-2xl flex items-center justify-center text-2xl mb-6 card-icon">
+                    <i class="fas fa-dice"></i>
+                </div>
+                <h3 class="text-xl font-bold mb-3" data-i18n="cmd_varieta_title">Varietà Risultati</h3>
+                <p class="text-gray-600 dark:text-gray-400 text-sm mb-3" data-i18n="cmd_varieta_desc">Cerca lo stesso prodotto più volte per vedere <b>risultati diversi</b>!</p>
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 p-3 rounded-xl">
+                    <p class="text-xs text-yellow-700 dark:text-yellow-300" data-i18n="cmd_varieta_tip"><i class="fas fa-lightbulb mr-1"></i> Ogni ricerca mischia i risultati in modo intelligente</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Feature Banner -->
+    <section class="py-16 px-6 bg-gradient-to-r from-blue-600 to-indigo-600">
+        <div class="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-8 text-center text-white">
+            <div>
+                <i class="fas fa-brain text-3xl mb-2"></i>
+                <p class="font-bold" data-i18n="feature_ai">AI Scoring</p>
+                <p class="text-sm text-blue-200" data-i18n="feature_ai_desc">Qualità/Prezzo/Recensioni</p>
+            </div>
+            <div>
+                <i class="fas fa-filter text-3xl mb-2"></i>
+                <p class="font-bold" data-i18n="feature_filters">Filtri Smart</p>
+                <p class="text-sm text-blue-200" data-i18n="feature_filters_desc">min:500 max:1000 n:10</p>
+            </div>
+            <div>
+                <i class="fas fa-dice text-3xl mb-2"></i>
+                <p class="font-bold" data-i18n="feature_variety">Varietà</p>
+                <p class="text-sm text-blue-200" data-i18n="feature_variety_desc">Risultati diversi ogni volta</p>
+            </div>
+            <div>
+                <i class="fas fa-shield-alt text-3xl mb-2"></i>
+                <p class="font-bold" data-i18n="feature_rate">Rate Limit</p>
+                <p class="text-sm text-blue-200" data-i18n="rate_limit">5 comandi/min</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="contatti" class="py-24 px-6 bg-slate-100 dark:bg-[#0a0f1d] border-t border-gray-200 dark:border-gray-800">
+        <div class="max-w-6xl mx-auto">
+            <div class="flex flex-col lg:flex-row gap-16">
+                <div class="lg:w-1/3">
+                    <h2 class="text-4xl font-black mb-6 leading-tight" data-i18n="section_feedback_title">Hai domande? Scrivici!</h2>
+                    <p class="text-gray-600 dark:text-gray-400 mb-10 leading-relaxed" data-i18n="contact_desc">
+                        Sei interessato al progetto o vuoi segnalare un bug nel bot? Scrivici direttamente.
+                    </p>
+                    <div class="space-y-6">
+                        <div class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 bg-white dark:bg-slate-800 shadow-md rounded-2xl flex items-center justify-center text-blue-500 group-hover:bg-blue-500 group-hover:text-white transition-all">
+                                <i class="fas fa-envelope"></i>
+                            </div>
+                            <span class="font-medium">dev@prezzogiusto.it</span>
+                        </div>
+                        <div class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 bg-white dark:bg-slate-800 shadow-md rounded-2xl flex items-center justify-center text-telegram group-hover:bg-telegram group-hover:text-white transition-all">
+                                <i class="fab fa-telegram-plane"></i>
+                            </div>
+                            <span class="font-medium" data-i18n="contact_telegram">Canale Telegram</span>
+                        </div>
+                        <div class="flex items-center gap-4 group">
+                            <div class="w-12 h-12 bg-white dark:bg-slate-800 shadow-md rounded-2xl flex items-center justify-center text-slate-700 dark:text-white group-hover:bg-black group-hover:text-white transition-all">
+                                <i class="fab fa-github"></i>
+                            </div>
+                            <span class="font-medium" data-i18n="contact_github">GitHub Repository</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lg:w-2/3">
+                    <div id="form-messaggio" class="hidden mb-6 p-4 rounded-2xl font-bold text-center transition-all"></div>
+                    <!-- Per attivare: vai su https://formspree.io/register, crea un form, copia l'URL e sostituisci quella sotto -->
+                    <form id="contatto-form" action="https://formspree.io/f/xpqkolyl" method="POST" class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-white dark:bg-slate-800 p-8 md:p-12 rounded-[2rem] shadow-2xl shadow-blue-500/5 border border-gray-100 dark:border-gray-700">
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-sm font-bold uppercase tracking-wider text-gray-400" data-i18n="feedback_name">Nome</label>
+                            <input type="text" name="nome" required placeholder="Mario Rossi" data-i18n-placeholder="placeholder_name" class="w-full bg-slate-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                            <label class="text-sm font-bold uppercase tracking-wider text-gray-400" data-i18n="feedback_email">Email</label>
+                            <input type="email" name="email" required placeholder="mario@esempio.it" data-i18n-placeholder="placeholder_email" class="w-full bg-slate-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        </div>
+                        <div class="space-y-2 md:col-span-2">
+                            <label class="text-sm font-bold uppercase tracking-wider text-gray-400" data-i18n="feedback_message">Messaggio</label>
+                            <textarea name="message" rows="4" required placeholder="Come possiamo aiutarti?" data-i18n-placeholder="placeholder_message" class="w-full bg-slate-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-700 rounded-2xl px-5 py-4 focus:ring-2 focus:ring-blue-500 outline-none transition"></textarea>
+                        </div>
+                        <!-- Campo nascosto per l'oggetto email -->
+                        <input type="hidden" name="_subject" value="Nuovo messaggio da PrezzoGiusto">
+                        <!-- Redirezione dopo invio -->
+                        <input type="hidden" name="_next" value="https://prezzogiusto.netlify.app/?invio=ok">
+                        <button type="submit" class="md:col-span-2 bg-blue-600 hover:bg-blue-700 text-white font-black py-5 rounded-2xl transition-all transform hover:scale-[1.02] active:scale-95 shadow-xl shadow-blue-600/20" data-i18n="feedback_send">
+                            Invia Messaggio
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="py-12 bg-white dark:bg-[#0f172a] border-t border-gray-200 dark:border-gray-800">
+        <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-8">
+            <div class="flex items-center gap-2">
+                <div class="bg-blue-600 p-2 rounded-lg text-white">
+                    <i class="fas fa-robot text-sm"></i>
+                </div>
+                <span class="text-xl font-bold tracking-tight">Prezzo<span class="text-blue-500">Giusto</span></span>
+            </div>
+            
+            <div class="flex space-x-6 text-gray-400 text-2xl">
+                <a href="https://discord.com/oauth2/authorize?client_id=1485954380946477056" class="hover:text-discord transition-all transform hover:scale-110" title="Discord Bot"><i class="fab fa-discord"></i></a>
+                <a href="https://t.me/PrezzoGiusto_ITS_Bot" class="hover:text-telegram transition-all transform hover:scale-110" title="Telegram Bot"><i class="fab fa-telegram"></i></a>
+                <a href="https://github.com/leonardosanketh2004-blip" class="hover:text-slate-900 dark:hover:text-white transition-all transform hover:scale-110"><i class="fab fa-github"></i></a>
+            </div>
+            
+            <p class="text-sm text-gray-500 font-medium" data-i18n="footer_copyright">&copy; 2026 PrezzoGiusto. Realizzato con ❤️ per il Project Work ITS.</p>
+        </div>
+    </footer>
+
+    <!-- ChatBot Widget -->
+    <div id="chatbot-widget" class="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+        <!-- Chat Window -->
+        <div id="chat-window" class="hidden mb-4 w-80 md:w-96 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-gray-200 dark:border-gray-700 overflow-hidden transition-all duration-300 transform origin-bottom-right">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-blue-600 to-indigo-600 p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center">
+                        <i class="fas fa-robot text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-white font-bold">PrezzoBot</h3>
+                        <p class="text-blue-200 text-xs">Online | Ricerca prezzi</p>
+                    </div>
+                </div>
+                <button id="chat-close" class="text-white/80 hover:text-white transition">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <!-- Messages -->
+            <div id="chat-messages" class="h-80 overflow-y-auto p-4 space-y-3 bg-slate-50 dark:bg-slate-900">
+                <div class="flex gap-2">
+                    <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-robot text-white text-xs"></i>
+                    </div>
+                    <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[85%]">
+                        <p class="text-sm text-gray-700 dark:text-gray-300">👋 Ciao! Sono <b>PrezzoBot</b>. Cerco prezzi e offerte dai migliori negozi!</p>
+                        <p class="text-xs text-gray-500 mt-2">Suggerimenti rapidi:</p>
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            <button onclick="sendQuickCommand('!cerca iphone 15')" class="px-2 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition">📱 iPhone 15</button>
+                            <button onclick="sendQuickCommand('!cerca ps5')" class="px-2 py-1 bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 text-xs rounded-lg hover:bg-blue-200 dark:hover:bg-blue-800 transition">🎮 PS5</button>
+                            <button onclick="sendQuickCommand('!amazon airpods')" class="px-2 py-1 bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300 text-xs rounded-lg hover:bg-orange-200 dark:hover:bg-orange-800 transition">🎧 AirPods</button>
+                            <button onclick="sendQuickCommand('!offerte samsung')" class="px-2 py-1 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 text-xs rounded-lg hover:bg-red-200 dark:hover:bg-red-800 transition">📲 Samsung</button>
+                            <button onclick="sendQuickCommand('!storico')" class="px-2 py-1 bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-300 text-xs rounded-lg hover:bg-green-200 dark:hover:bg-green-800 transition">📜 Storico</button>
+                            <button onclick="sendQuickCommand('!help')" class="px-2 py-1 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-xs rounded-lg hover:bg-gray-200 dark:hover:bg-gray-600 transition">❓ Aiuto</button>
+                        </div>
+                        <p class="text-xs text-blue-600 dark:text-blue-400 mt-2">🎲 Clicca un bottone o scrivi il tuo comando!</p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Input -->
+            <div class="p-3 bg-white dark:bg-slate-800 border-t border-gray-200 dark:border-gray-700">
+                <form id="chat-form" class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Scrivi !cerca iphone 15..." data-i18n-placeholder="chat_placeholder"
+                        class="flex-1 bg-slate-100 dark:bg-slate-700 border-0 rounded-xl px-4 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none text-gray-700 dark:text-gray-200">
+                    <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl transition">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Toggle Button - Bot Icon -->
+        <button id="chat-toggle" class="group relative w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white rounded-full shadow-lg hover:shadow-2xl transition-all transform hover:scale-110 flex items-center justify-center">
+            <!-- Bot Icon SVG -->
+            <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect x="4" y="8" width="16" height="12" rx="3" fill="white" fill-opacity="0.9"/>
+                <rect x="7" y="11" width="4" height="3" rx="1.5" fill="#3B82F6"/>
+                <rect x="13" y="11" width="4" height="3" rx="1.5" fill="#3B82F6"/>
+                <path d="M9 16H15" stroke="#3B82F6" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="12" cy="5" r="2" fill="white"/>
+                <path d="M12 7V8" stroke="white" stroke-width="1.5"/>
+                <path d="M2 12H4" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                <path d="M20 12H22" stroke="white" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <!-- Notification Badge -->
+            <span id="chat-badge" class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center hidden">1</span>
+            <!-- Tooltip -->
+            <span class="absolute right-full mr-3 px-2 py-1 bg-gray-800 text-white text-xs rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap">Chatta con PrezzoBot</span>
+        </button>
+    </div>
+
+    <script>
+        // ===== THEME TOGGLE =====
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const themeToggleDarkIcon = document.getElementById('theme-toggle-dark-icon');
+        const themeToggleLightIcon = document.getElementById('theme-toggle-light-icon');
+
+        if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            themeToggleLightIcon.classList.remove('hidden');
+        } else {
+            document.documentElement.classList.remove('dark');
+            themeToggleDarkIcon.classList.remove('hidden');
+        }
+
+        themeToggleBtn.addEventListener('click', function() {
+            themeToggleDarkIcon.classList.toggle('hidden');
+            themeToggleLightIcon.classList.toggle('hidden');
+
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('color-theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('color-theme', 'dark');
+            }
+        });
+
+        // ===== CONTACT FORM =====
+        const form = document.getElementById('contatto-form');
+        const messaggioDiv = document.getElementById('form-messaggio');
+
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(form);
+            const action = form.getAttribute('action');
+            
+            fetch(action, {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Accept': 'application/json'
+                }
+            })
+            .then(response => {
+                if (response.ok) {
+                    messaggioDiv.classList.remove('hidden', 'bg-red-100', 'text-red-800', 'dark:bg-red-900/40', 'dark:text-red-300');
+                    messaggioDiv.classList.add('bg-green-100', 'text-green-800', 'dark:bg-green-900/40', 'dark:text-green-300');
+                    messaggioDiv.textContent = 'Messaggio inviato con successo! Ti risponderemo presto.';
+                    form.reset();
+                } else {
+                    throw new Error('Errore nell\'invio');
+                }
+            })
+            .catch(error => {
+                messaggioDiv.classList.remove('hidden', 'bg-green-100', 'text-green-800', 'dark:bg-green-900/40', 'dark:text-green-300');
+                messaggioDiv.classList.add('bg-red-100', 'text-red-800', 'dark:bg-red-900/40', 'dark:text-red-300');
+                messaggioDiv.textContent = 'Errore nell\'invio. Riprova più tardi.';
+            });
+        });
+
+        // ===== CHATBOT =====
+        const chatToggle = document.getElementById('chat-toggle');
+        const chatClose = document.getElementById('chat-close');
+        const chatWindow = document.getElementById('chat-window');
+        const chatForm = document.getElementById('chat-form');
+        const chatInput = document.getElementById('chat-input');
+        const chatMessages = document.getElementById('chat-messages');
+
+        // Search history for chatbot
+        let chatSearchHistory = JSON.parse(localStorage.getItem('chatSearchHistory') || '[]');
+        const MAX_CHAT_HISTORY = 10;
+
+        chatToggle.addEventListener('click', () => {
+            chatWindow.classList.remove('hidden');
+            chatToggle.classList.add('hidden');
+        });
+
+        chatClose.addEventListener('click', () => {
+            chatWindow.classList.add('hidden');
+            chatToggle.classList.remove('hidden');
+        });
+
+        function addMessage(text, isUser = false) {
+            const div = document.createElement('div');
+            div.className = 'flex gap-2 ' + (isUser ? 'flex-row-reverse' : '');
+            div.innerHTML = `
+                <div class="w-8 h-8 ${isUser ? 'bg-gray-500' : 'bg-blue-600'} rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas ${isUser ? 'fa-user' : 'fa-robot'} text-white text-xs"></i>
+                </div>
+                <div class="${isUser ? 'bg-blue-500 text-white' : 'bg-white dark:bg-slate-800 text-gray-700 dark:text-gray-300'} p-3 rounded-2xl ${isUser ? 'rounded-tr-none' : 'rounded-tl-none'} shadow-sm max-w-[80%] text-sm">
+                    ${text}
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function addToHistory(query, resultsCount) {
+            chatSearchHistory.unshift({
+                query: query,
+                results_count: resultsCount,
+                timestamp: Date.now()
+            });
+            if (chatSearchHistory.length > MAX_CHAT_HISTORY) {
+                chatSearchHistory = chatSearchHistory.slice(0, MAX_CHAT_HISTORY);
+            }
+            localStorage.setItem('chatSearchHistory', JSON.stringify(chatSearchHistory));
+        }
+
+        function formatTimeAgo(timestamp) {
+            const minutes = Math.floor((Date.now() - timestamp) / 60000);
+            if (minutes < 60) return minutes + ' min fa';
+            return Math.floor(minutes / 60) + ' ore fa';
+        }
+
+        function showHelp() {
+            return `🤖 <b>PrezzoBot - Comandi</b><br><br>
+🔍 <b>!cerca [prodotto] [n] [min:X] [max:Y]</b><br>
+Cerca prezzi su Google Shopping<br>
+• n = numero risultati (1-25)<br>
+• min:X = prezzo minimo<br>
+• max:Y = prezzo massimo<br><br>
+🛒 <b>!amazon [prodotto] [n]</b><br>
+Solo risultati Amazon<br><br>
+🔥 <b>!offerte [prodotto] [n]</b><br>
+Solo prodotti in offerta<br><br>
+⚔️ <b>!confronta [prodotto]</b><br>
+Confronta prezzi nei top 5 negozi<br><br>
+📜 <b>!storico</b><br>
+Le tue ultime ricerche<br><br>
+💡 <b>Esempi:</b><br>
+<code>!cerca iphone 15 5</code><br>
+<code>!cerca ps5 min:400 max:500</code><br>
+<code>!amazon airpods 3</code><br>
+<code>!confronta samsung s24</code>`;
+        }
+
+        function showStorico() {
+            if (chatSearchHistory.length === 0) {
+                return '📭 Nessuna ricerca nello storico.<br><br><i>Inizia a cercare con uno dei bottoni suggeriti o scrivi un comando!</i>';
+            }
+            let text = '📜 <b>Le tue ultime ricerche</b><br>Clicca per ripetere:<br><br>';
+            
+            // Crea bottoni per ogni ricerca precedente
+            text += '<div class="flex flex-wrap gap-1">';
+            chatSearchHistory.slice(0, 10).forEach((h) => {
+                // Determina il comando corretto
+                let cmd = '!cerca';
+                if (h.query.includes('(Amazon)')) cmd = '!amazon';
+                else if (h.query.includes('(offerte)')) cmd = '!offerte';
+                else if (h.query.includes('(confronto)')) cmd = '!confronta';
+                
+                // Pulisci la query
+                let cleanQuery = h.query
+                    .replace(' (Amazon)', '')
+                    .replace(' (offerte)', '')
+                    .replace(' (confronto)', '');
+                
+                const fullCmd = `${cmd} ${cleanQuery}`;
+                const colorClass = cmd === '!amazon' ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-300' :
+                                  cmd === '!offerte' ? 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300' :
+                                  cmd === '!confronta' ? 'bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300' :
+                                  'bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300';
+                
+                text += `<button onclick="sendQuickCommand('${fullCmd.replace(/'/g, "\\'")}')" class="px-2 py-1 ${colorClass} text-xs rounded-lg hover:opacity-80 transition mb-1">${cleanQuery}</button>`;
+            });
+            text += '</div>';
+            
+            return text;
+        }
+
+        // Funzione per inviare comandi rapidi dai bottoni
+        window.sendQuickCommand = async function(command) {
+            // Mostra il messaggio dell'utente
+            addMessage(command, true);
+            
+            // Parse command
+            const parts = command.split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+            
+            let response = '';
+            
+            switch (cmd) {
+                case '!help':
+                    response = showHelp();
+                    break;
+                case '!storico':
+                    response = showStorico();
+                    break;
+                case '!cerca':
+                case '!amazon':
+                case '!offerte':
+                case '!confronta':
+                    if (!args) {
+                        response = `⚠️ Specifica cosa cercare!<br>Esempio: <code>${cmd} iphone 15</code>`;
+                    } else {
+                        response = await searchProducts(cmd, args);
+                    }
+                    break;
+                default:
+                    response = '❓ Comando non riconosciuto.';
+            }
+            
+            // Aggiungi risposta del bot
+            const div = document.createElement('div');
+            div.className = 'flex gap-2';
+            div.innerHTML = `
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-xs"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[90%] text-sm text-gray-700 dark:text-gray-300">
+                    ${response}
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        };
+
+        // Conteggio ricerche per query (per varietà risultati)
+        let searchCounts = JSON.parse(localStorage.getItem('searchCounts') || '{}');
+        
+        function getSearchCount(command, args) {
+            const key = `${command}:${args.toLowerCase().trim()}`;
+            searchCounts[key] = (searchCounts[key] || 0) + 1;
+            localStorage.setItem('searchCounts', JSON.stringify(searchCounts));
+            // Resetta dopo 24 ore
+            const lastReset = localStorage.getItem('searchCountsReset');
+            const now = Date.now();
+            if (!lastReset || (now - parseInt(lastReset)) > 86400000) {
+                localStorage.setItem('searchCounts', JSON.stringify({ [key]: searchCounts[key] }));
+                localStorage.setItem('searchCountsReset', now.toString());
+            }
+            return searchCounts[key] - 1; // 0-based per prima ricerca
+        }
+
+        async function searchProducts(command, args) {
+            const loadingDiv = document.createElement('div');
+            loadingDiv.className = 'flex gap-2';
+            loadingDiv.innerHTML = `
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-xs"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm">
+                    <i class="fas fa-spinner fa-spin text-blue-500"></i> <span class="text-sm text-gray-600 dark:text-gray-400">Ricerca in corso...</span>
+                </div>
+            `;
+            chatMessages.appendChild(loadingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // Ottieni conteggio ricerche per questa query
+            const searchCount = getSearchCount(command, args);
+
+            try {
+                const response = await fetch('api_chatbot.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ command, args, search_count: searchCount })
+                });
+                const data = await response.json();
+                
+                loadingDiv.remove();
+                
+                if (data.error) {
+                    return `❌ ${data.error}`;
+                }
+                
+                if (data.results && data.results.length > 0) {
+                    addToHistory(data.query, data.results.length);
+                }
+                
+                return data.html || data.message || 'Nessun risultato';
+            } catch (err) {
+                loadingDiv.remove();
+                return '❌ Errore durante la ricerca. Riprova più tardi.';
+            }
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = chatInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, true);
+            chatInput.value = '';
+
+            // Parse command
+            const parts = text.split(' ');
+            const cmd = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+
+            let response = '';
+
+            switch (cmd) {
+                case '!help':
+                case '/help':
+                case 'help':
+                    response = showHelp();
+                    break;
+                case '!storico':
+                case '/storico':
+                case 'storico':
+                    response = showStorico();
+                    break;
+                case '!cerca':
+                case '!amazon':
+                case '!offerte':
+                case '!confronta':
+                    if (!args) {
+                        response = `⚠️ Specifica cosa cercare!<br>Esempio: <code>${cmd} iphone 15</code>`;
+                    } else {
+                        response = await searchProducts(cmd, args);
+                    }
+                    break;
+                default:
+                    response = '❓ Comando non riconosciuto. Scrivi <code>!help</code> per vedere i comandi disponibili.';
+            }
+
+            // Add bot response with HTML
+            const div = document.createElement('div');
+            div.className = 'flex gap-2';
+            div.innerHTML = `
+                <div class="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
+                    <i class="fas fa-robot text-white text-xs"></i>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-3 rounded-2xl rounded-tl-none shadow-sm max-w-[90%] text-sm text-gray-700 dark:text-gray-300">
+                    ${response}
+                </div>
+            `;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        });
+
+        // Populate user info in navbar
+        fetch('api_check_session.php')
+            .then(r => r.json())
+            .then(data => {
+                if (data.logged_in && data.user) {
+                    document.getElementById('user-name').textContent = data.user.username;
+                    const avatarContainer = document.getElementById('user-avatar-container');
+                    const avatar = document.getElementById('user-avatar');
+                    const icon = document.getElementById('user-icon');
+                    avatarContainer.classList.remove('hidden');
+                    if (data.user.foto) {
+                        avatar.src = data.user.foto;
+                        avatar.classList.remove('hidden');
+                        icon.classList.add('hidden');
+                    } else {
+                        avatar.classList.add('hidden');
+                        icon.classList.remove('hidden');
+                    }
+                }
+            });
+
+        // Logout function
+        function logout() {
+            fetch('api_logout.php', { method: 'POST' })
+                .then(() => window.location.href = 'login.html')
+                .catch(() => window.location.href = 'login.html');
+        }
+
+        // QR Modal functions
+        function openQrModal(src, title) {
+            document.getElementById('qrModalImg').src = src;
+            document.getElementById('qrModalTitle').textContent = 'Scannerizza QR ' + title;
+            document.getElementById('qrModal').classList.remove('hidden');
+            document.getElementById('qrModal').classList.add('flex');
+        }
+
+        function closeQrModal() {
+            document.getElementById('qrModal').classList.add('hidden');
+            document.getElementById('qrModal').classList.remove('flex');
+        }
+
+        // Chiudi modal con tasto ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeQrModal();
+            }
+        });
+
+        // ===== SCROLL REVEAL ANIMATIONS =====
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, observerOptions);
+
+        // Add reveal classes to sections
+        document.querySelectorAll('section h2, section h3, section p, section .glass-card, section .bg-blue-50, section .bg-emerald-50, section form > div').forEach(el => {
+            el.classList.add('reveal');
+            observer.observe(el);
+        });
+
+        // Stagger animations for lists
+        document.querySelectorAll('section .grid > div').forEach((el, index) => {
+            el.classList.add('reveal');
+            el.style.transitionDelay = `${index * 0.1}s`;
+            observer.observe(el);
+        });
+
+        // ===== MAGNETIC BUTTONS =====
+        document.querySelectorAll('.magnetic-btn').forEach(btn => {
+            btn.addEventListener('mousemove', (e) => {
+                const rect = btn.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                btn.style.transform = `translate(${x * 0.3}px, ${y * 0.3}px)`;
+            });
+
+            btn.addEventListener('mouseleave', () => {
+                btn.style.transform = 'translate(0, 0)';
+            });
+        });
+
+        // ===== SMOOTH REVEAL ON LOAD =====
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.reveal').forEach((el, index) => {
+                setTimeout(() => {
+                    el.classList.add('active');
+                }, index * 100);
+            });
+        });
+
+        // ===== NAVBAR GLASS EFFECT ON SCROLL =====
+        let lastScroll = 0;
+        const nav = document.querySelector('nav');
+        window.addEventListener('scroll', () => {
+            const currentScroll = window.pageYOffset;
+            if (currentScroll > 100) {
+                nav.classList.add('shadow-lg');
+            } else {
+                nav.classList.remove('shadow-lg');
+            }
+            lastScroll = currentScroll;
+        });
+
+        // ===== TYPING EFFECT FOR HERO =====
+        function typeWriter(element, text, speed = 50) {
+            let i = 0;
+            element.textContent = '';
+            function type() {
+                if (i < text.length) {
+                    element.textContent += text.charAt(i);
+                    i++;
+                    setTimeout(type, speed);
+                }
+            }
+            type();
+        }
+
+        // ===== CARD 3D TILT EFFECT =====
+        document.querySelectorAll('.command-card').forEach(card => {
+            card.addEventListener('mousemove', (e) => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                const rotateX = (y - centerY) / 10;
+                const rotateY = (centerX - x) / 10;
+                card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-10px)`;
+                // Update glow position
+                card.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                card.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+            });
+
+            card.addEventListener('mouseleave', () => {
+                card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0)';
+            });
+        });
+
+        // ===== LANGUAGE SWITCHER =====
+        const translations = {
+            it: {
+                nav_home: 'Home',
+                nav_project: 'Progetto',
+                nav_commands: 'Comandi',
+                nav_contact: 'Contatti',
+                nav_logout: 'Esci',
+                project_title: 'Architettura Multi-Bot',
+                project_desc1: 'Il cuore del progetto è scritto in <strong>Python</strong>, utilizzando un\'architettura asincrona che permette di servire utenti su Discord e Telegram contemporaneamente senza rallentamenti.',
+                project_desc2: 'Sia che tu usi <code>!cerca</code> su Discord o i comandi Telegram, il sistema garantisce link "puliti" e risultati estratti in meno di 1 secondo grazie all\'integrazione diretta con SerpApi.',
+                hero_badge: 'Project Work ITS 2026 | Multi-Platform Bot',
+                hero_title: 'Shopping intelligente.<br>Prezzo Giusto.',
+                hero_subtitle: 'Il tuo assistente smart disponibile su Discord e Telegram. Risparmia tempo e denaro con ricerche istantanee e link certificati.',
+                btn_discord: 'Discord Bot',
+                btn_telegram: 'Telegram Bot',
+                qr_discord: 'Discord QR',
+                qr_telegram: 'Telegram QR',
+                modal_qr_title: 'Scannerizza QR',
+                modal_qr_hint: 'Usa la fotocamera del tuo telefono per scannerizzare',
+                modal_close: 'Chiudi',
+                section_project_title: 'Il Progetto',
+                section_commands_title: 'Interfaccia Comandi',
+                section_commands_subtitle: 'Tutti i comandi supportano filtri avanzati: numero risultati (1-25), prezzo minimo (min:500) e massimo (max:1000). Cerca più volte per vedere risultati diversi!',
+                card_smart: '⭐ Smart',
+                card_prime: '🛒 Prime',
+                card_deals: '🔥 Sconti',
+                card_vs: '⚔️ VS',
+                card_history: '📜 10',
+                card_unique: '🎲 Unico',
+                feature_ai: 'AI Scoring',
+                feature_ai_desc: 'Qualità/Prezzo/Recensioni',
+                feature_filters: 'Filtri Smart',
+                feature_filters_desc: 'min:500 max:1000 n:10',
+                feature_variety: 'Varietà',
+                feature_variety_desc: 'Risultati diversi ogni volta',
+                feature_rate: 'Rate Limit',
+                stats_python: 'Python 3.11',
+                stats_python_desc: 'Core Engine',
+                stats_telegram: 'Telegram',
+                stats_telegram_desc: 'API Integrata',
+                stats_serpapi: 'SerpApi',
+                stats_serpapi_desc: 'Data Source',
+                stats_discord: 'Discord',
+                stats_discord_desc: 'Interfaccia UI',
+                feature_setup_title: 'Setup Hook',
+                feature_setup_desc: 'Gestione asincrona delle sessioni HTTP per performance ottimali su più piattaforme.',
+                feature_link_title: 'Link Cleaning',
+                feature_link_desc: 'Algoritmo di pulizia URL per rimuovere tracking e redirect di Google Shopping.',
+                cmd_cerca_title: 'Ricerca Globale',
+                cmd_cerca_desc: 'Risultati ordinati per <b>qualità/prezzo/recensioni</b>. Indicatori: 🏆 Super Deal | ⭐ Ottimo | ✅ Buono',
+                cmd_amazon_title: 'Amazon Only',
+                cmd_amazon_desc: 'Solo prodotti Amazon con <b>valutazione qualità</b>. Bonus negozio trusted (+12 punti score).',
+                cmd_offerte_title: 'Offerte Vere',
+                cmd_offerte_desc: 'Solo prodotti scontati. Priorità a sconti alti + buone recensioni. Sconto 30%+ = 🏆',
+                cmd_confronta_title: 'Confronta Prezzi',
+                cmd_confronta_desc: 'Top 5 negozi per <b>rapporto qualità/prezzo</b>. Confronta rating, recensioni e prezzi.',
+                cmd_storico_title: 'Storico Ricerche',
+                cmd_storico_desc: 'Ultime 10 ricerche con timestamp. Nel chatbot, clicca una ricerca per ripeterla istantaneamente!',
+                cmd_varieta_title: 'Varietà Risultati',
+                cmd_varieta_desc: 'Cerca lo stesso prodotto più volte per vedere <b>risultati diversi</b>!',
+                cmd_varieta_tip: 'Ogni ricerca mischia i risultati in modo intelligente',
+                section_feedback_title: 'Hai domande? Scrivici!',
+                contact_desc: 'Sei interessato al progetto o vuoi segnalare un bug nel bot? Scrivici direttamente.',
+                contact_telegram: 'Canale Telegram',
+                contact_github: 'GitHub Repository',
+                placeholder_name: 'Mario Rossi',
+                placeholder_email: 'mario@example.com',
+                placeholder_message: 'Come possiamo aiutarti?',
+                feedback_name: 'Nome',
+                feedback_email: 'Email',
+                feedback_message: 'Messaggio',
+                feedback_send: 'Invia Messaggio',
+                footer_copyright: '© 2026 PrezzoGiusto. Realizzato con ❤️ per il Project Work ITS.',
+                rate_limit: '5 comandi/min',
+                chat_placeholder: 'Scrivi !cerca iphone 15...'
+            },
+            en: {
+                nav_home: 'Home',
+                nav_project: 'Project',
+                nav_commands: 'Commands',
+                nav_contact: 'Contact',
+                nav_logout: 'Logout',
+                project_title: 'Multi-Bot Architecture',
+                project_desc1: 'The heart of the project is built with <strong>Python</strong>, using an asynchronous architecture that serves users on Discord and Telegram simultaneously without any slowdown.',
+                project_desc2: 'Whether you use <code>!cerca</code> on Discord or Telegram commands, the system guarantees "clean" links and extracts results in under 1 second thanks to direct SerpApi integration.',
+                hero_badge: 'Project Work ITS 2026 | Multi-Platform Bot',
+                hero_title: 'Smart Shopping.<br>Right Price.',
+                hero_subtitle: 'Your smart assistant available on Discord and Telegram. Save time and money with instant searches and verified links.',
+                btn_discord: 'Discord Bot',
+                btn_telegram: 'Telegram Bot',
+                qr_discord: 'Discord QR',
+                qr_telegram: 'Telegram QR',
+                modal_qr_title: 'Scan QR',
+                modal_qr_hint: 'Use your phone camera to scan',
+                modal_close: 'Close',
+                section_project_title: 'The Project',
+                section_commands_title: 'Command Interface',
+                section_commands_subtitle: 'All commands support advanced filters: number of results (1-25), min price (min:500) and max price (max:1000). Search multiple times to see different results!',
+                card_smart: '⭐ Smart',
+                card_prime: '🛒 Prime',
+                card_deals: '🔥 Deals',
+                card_vs: '⚔️ VS',
+                card_history: '📜 10',
+                card_unique: '🎲 Unique',
+                feature_ai: 'AI Scoring',
+                feature_ai_desc: 'Quality/Price/Reviews',
+                feature_filters: 'Smart Filters',
+                feature_filters_desc: 'min:500 max:1000 n:10',
+                feature_variety: 'Variety',
+                feature_variety_desc: 'Different results every time',
+                feature_rate: 'Rate Limit',
+                stats_python: 'Python 3.11',
+                stats_python_desc: 'Core Engine',
+                stats_telegram: 'Telegram',
+                stats_telegram_desc: 'Integrated API',
+                stats_serpapi: 'SerpApi',
+                stats_serpapi_desc: 'Data Source',
+                stats_discord: 'Discord',
+                stats_discord_desc: 'UI Interface',
+                feature_setup_title: 'Setup Hook',
+                feature_setup_desc: 'Asynchronous HTTP session management for optimal performance on multiple platforms.',
+                feature_link_title: 'Link Cleaning',
+                feature_link_desc: 'URL cleaning algorithm to remove tracking and Google Shopping redirects.',
+                cmd_cerca_title: 'Global Search',
+                cmd_cerca_desc: 'Results sorted by <b>quality/price/reviews</b>. Indicators: 🏆 Super Deal | ⭐ Great | ✅ Good',
+                cmd_amazon_title: 'Amazon Only',
+                cmd_amazon_desc: 'Only Amazon products with <b>quality rating</b>. Trusted store bonus (+12 score points).',
+                cmd_offerte_title: 'Real Deals',
+                cmd_offerte_desc: 'Only discounted products. Priority to high discounts + good reviews. 30%+ discount = 🏆',
+                cmd_confronta_title: 'Compare Prices',
+                cmd_confronta_desc: 'Top 5 stores for <b>quality/price ratio</b>. Compare ratings, reviews and prices.',
+                cmd_storico_title: 'Search History',
+                cmd_storico_desc: 'Last 10 searches with timestamps. In the chatbot, click a search to repeat it instantly!',
+                cmd_varieta_title: 'Result Variety',
+                cmd_varieta_desc: 'Search the same product multiple times to see <b>different results</b>!',
+                cmd_varieta_tip: 'Each search intelligently shuffles results',
+                section_feedback_title: 'Have questions? Contact us!',
+                contact_desc: 'Interested in the project or want to report a bug? Write to us directly.',
+                contact_telegram: 'Telegram Channel',
+                contact_github: 'GitHub Repository',
+                placeholder_name: 'John Smith',
+                placeholder_email: 'john@example.com',
+                placeholder_message: 'How can we help you?',
+                feedback_name: 'Name',
+                feedback_email: 'Email',
+                feedback_message: 'Message',
+                feedback_send: 'Send Message',
+                footer_copyright: '© 2026 PrezzoGiusto. Made with ❤️ for the ITS Project Work.',
+                rate_limit: '5 commands/min',
+                chat_placeholder: 'Type !cerca iphone 15...'
+            }
+        };
+
+        let currentLang = localStorage.getItem('language') || 'it';
+
+        function updateLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('language', lang);
+            document.documentElement.lang = lang;
+
+            // Update language toggle visual state
+            const langBg = document.getElementById('lang-active-bg');
+            const langIt = document.getElementById('lang-it');
+            const langEn = document.getElementById('lang-en');
+            if (langBg && langIt && langEn) {
+                if (lang === 'it') {
+                    langBg.style.transform = 'translateX(0)';
+                    langIt.classList.remove('text-slate-500', 'dark:text-slate-400');
+                    langIt.classList.add('text-slate-800', 'dark:text-white');
+                    langEn.classList.remove('text-slate-800', 'dark:text-white');
+                    langEn.classList.add('text-slate-500', 'dark:text-slate-400');
+                } else {
+                    langBg.style.transform = 'translateX(100%)';
+                    langIt.classList.remove('text-slate-800', 'dark:text-white');
+                    langIt.classList.add('text-slate-500', 'dark:text-slate-400');
+                    langEn.classList.remove('text-slate-500', 'dark:text-slate-400');
+                    langEn.classList.add('text-slate-800', 'dark:text-white');
+                }
+            }
+
+            // Update all elements with data-i18n
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerHTML = translations[lang][key];
+                }
+            });
+
+            // Update logout button text (icon + text)
+            const logoutBtn = document.querySelector('button[onclick="logout()"]');
+            if (logoutBtn) {
+                logoutBtn.innerHTML = `<i class="fas fa-sign-out-alt"></i> ${translations[lang].nav_logout}`;
+            }
+
+            // Update placeholders
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (translations[lang] && translations[lang][key]) {
+                    el.placeholder = translations[lang][key];
+                }
+            });
+        }
+
+        // Language toggle button
+        document.getElementById('lang-toggle').addEventListener('click', () => {
+            const newLang = currentLang === 'it' ? 'en' : 'it';
+            updateLanguage(newLang);
+        });
+
+        // Initialize language on page load
+        updateLanguage(currentLang);
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrezzoGiusto - Benvenuto</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body class="font-sans bg-gradient-to-br from-slate-900 via-blue-900 to-slate-900 min-h-screen text-white">
+
+    <div class="min-h-screen flex flex-col items-center justify-center px-6">
+        <div class="text-center mb-12">
+            <div class="bg-blue-600 p-4 rounded-2xl inline-block mb-6 shadow-2xl shadow-blue-500/30">
+                <i class="fas fa-robot text-5xl"></i>
+            </div>
+            <h1 class="text-5xl md:text-7xl font-black mb-4">Prezzo<span class="text-blue-400">Giusto</span></h1>
+            <p class="text-xl text-gray-300 max-w-lg mx-auto">
+                Il tuo assistente smart per trovare i migliori prezzi su Discord e Telegram
+            </p>
+        </div>
+
+        <div class="bg-white/10 backdrop-blur-lg p-8 rounded-[2rem] border border-white/20 max-w-md w-full">
+            <h2 class="text-2xl font-bold text-center mb-6">Accedi per continuare</h2>
+            
+            <div class="space-y-4">
+                <a href="login.html" class="block w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-2xl transition text-center">
+                    <i class="fas fa-envelope mr-2"></i> Accedi con Email
+                </a>
+                
+                <div class="relative my-6">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-white/20"></div>
+                    </div>
+                    <div class="relative flex justify-center">
+                        <span class="bg-transparent px-4 text-gray-400 text-sm">oppure</span>
+                    </div>
+                </div>
+
+                <!-- Google Sign In Button -->
+                <div id="g_id_onload"
+                     data-client_id="64283511063-jvicnkrm7uhbubgn6gjn0tb4aagp412f.apps.googleusercontent.com"
+                     data-context="signin"
+                     data-ux_mode="popup"
+                     data-callback="handleGoogleSignIn"
+                     data-auto_prompt="false">
+                </div>
+
+                <div class="g_id_signin w-full"
+                     data-type="standard"
+                     data-shape="rectangular"
+                     data-theme="filled_black"
+                     data-text="signin_with"
+                     data-size="large"
+                     data-logo_alignment="left"
+                     data-width="100%">
+                </div>
+            </div>
+
+            <p class="text-center mt-6 text-gray-400 text-sm">
+                Non hai un account? 
+                <a href="register.html" class="text-blue-400 hover:text-blue-300 font-bold">Registrati</a>
+            </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-3 gap-8 text-center text-sm text-gray-400">
+            <div>
+                <i class="fab fa-discord text-2xl mb-2 text-discord"></i>
+                <p>Discord Bot</p>
+            </div>
+            <div>
+                <i class="fab fa-telegram text-2xl mb-2 text-telegram"></i>
+                <p>Telegram Bot</p>
+            </div>
+            <div>
+                <i class="fas fa-bolt text-2xl mb-2 text-yellow-400"></i>
+                <p>Ricerche Istantanee</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function handleGoogleSignIn(response) {
+            const credential = response.credential;
+            
+            // Decodifica il JWT di Google
+            const payload = JSON.parse(atob(credential.split('.')[1]));
+            
+            const googleData = {
+                google_id: payload.sub,
+                email: payload.email,
+                nome: payload.name,
+                foto: payload.picture
+            };
+
+            try {
+                const res = await fetch('api_google_auth.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(googleData)
+                });
+                
+                const result = await res.json();
+                
+                if (result.success) {
+                    window.location.href = 'index.html';
+                } else {
+                    alert('Errore: ' + result.message);
+                }
+            } catch (error) {
+                alert('Errore di connessione');
+            }
+        }
+    </script>
+</body>
+</html>
